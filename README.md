@@ -4,14 +4,28 @@ High school research project by **Vishnu Srikant** (Ridge High School, Basking R
 mentored through Inspirit AI.
 
 **Question.** Checkpoint inhibitors cause immune-related adverse events (irAEs) in many patients.
-Can a patient's **baseline serum cytokine profile**, plus basic clinical metadata, predict who
-will develop a **Grade 2+ irAE** before treatment starts?
+Can a patient's **baseline blood cytokine profile** (40 cytokines and chemokines measured in plasma
+before the first dose), plus basic clinical metadata, predict who will develop a **Grade 2+ irAE**
+before treatment starts?
 
 **Short answer.** Partly. A PLS + regularized logistic regression model reaches an out-of-fold
 ROC AUC of about **0.72 (bootstrap 95% CI 0.63-0.80)** on 146 patients; its nested
 cross-validation mean is 0.730 ± 0.113 across five outer folds that ranged from 0.63 to 0.93.
 The interval excludes 0.5, so the signal is above chance, but it is modest and needs external
 validation.
+
+**What the model picks up.** Two largely independent baseline signals:
+1. **Lower neutrophil-recruiting chemokines, led by IL-8/CXCL8.** Patients who went on to have an
+   irAE started with *lower* IL-8, CXCL2, CXCL6 and CXCL5. IL-8 is the only single cytokine that
+   survives a Bonferroni correction.
+2. **Higher Eotaxin-2/CCL24.** This is the largest weight in the model and barely correlated with
+   the first signal (r = 0.11).
+
+Low baseline IL-6 has been linked to irAEs before. Here IL-6 adds no information once the
+neutrophil chemokines are accounted for, so it may be one member of a broader low-inflammation
+pattern. All of this is hypothesis-generating, not a clinical test.
+
+A paper describing this work is in preparation.
 
 ---
 
@@ -123,7 +137,10 @@ summary:
 
 ![Out-of-fold ROC curve of the winning model](research/docs/figures/roc_nested_cv_winner.png)
 
-**Feature analysis (step 6)**, across 20 fits (held-out AUC 0.713 ± 0.095):
+**Feature analysis (step 6)**, across 20 fits (held-out AUC 0.713 ± 0.095). The model's logistic
+regression gets three PLS components built from the 40 cytokines, plus baseline ANA titer (with a
+missingness flag) and the one-hot-encoded clinical variables (sex, race, ethnicity, cancer type,
+regimen).
 - PLS component 1 carries the signal: coefficient +0.470 ± 0.074, positive in 20/20 fits,
   with 20 of 40 cytokine weights sign-stable.
 - Largest component-1 weights: Eotaxin-2/CCL24 +0.378 (higher level → higher risk),
@@ -135,6 +152,47 @@ summary:
 
 ![Top 15 cytokine weights on PLS component 1](research/docs/figures/pls_component1_weights.png)
 
+**Are the two signals independent?** This is an exploratory check on all 146 patients, without
+cross-validation. The groups were defined *after* looking at the component-1 weights, so the
+p-values are descriptive. Three scores were entered together in one unpenalized logistic
+regression; each is the mean z-score of its log-transformed cytokines, scaled to 1 SD and oriented
+so that higher means higher expected risk:
+
+| Score | β per SD | p | AUC on its own |
+|---|---|---|---|
+| Low neutrophil chemokines (IL-8, CXCL2, CXCL6, CXCL5) | 0.478 | 0.018 | 0.644 |
+| Low IL-6 / IL-1β | 0.183 | 0.351 | 0.597 |
+| High Eotaxin-2/CCL24 | 0.604 | 0.003 | 0.647 |
+
+- The neutrophil-chemokine and Eotaxin-2 scores each stay associated with irAEs when entered
+  together, and they are nearly uncorrelated (r = 0.11).
+- The IL-6/IL-1β score adds nothing once the chemokines are in. IL-6 correlates with IL-8
+  (r = 0.62), and so does IL-1β (r = 0.56).
+- Dropping CXCL5, which sits at the assay floor for 33.6% of patients, leaves the result
+  essentially unchanged (neutrophil score β = 0.489, p = 0.022; Eotaxin-2 β = 0.630, p = 0.002).
+- Each signal alone gives an AUC of about 0.65, and the full model about 0.72. No single
+  cytokine is enough.
+
+## How this fits with published work
+
+- **Cytokine panels so far have been modest.** In melanoma, the 11-cytokine CYTOX score reached a
+  baseline validation AUC of 0.68 for severe irAEs (Lim et al., *Clin Cancer Res* 2019). A
+  prospective pan-tumour study found that baseline cytokines did not predict irAEs, though
+  on-treatment Th17/Th2 changes did (Kao et al., *J Clin Invest* 2024). This model's
+  cross-validated AUC of about 0.72 is in the same range.
+- **IL-6.** Low baseline IL-6 was linked to severe irAEs after ipilimumab (Valpione et al.,
+  *J Transl Med* 2018). In a multicentre cohort, low IL-6 before the second cycle was a risk
+  factor, but pre-treatment IL-6 was not (Les et al., *Front Immunol* 2025). Our data fit a
+  "low baseline inflammation" pattern that IL-6 is one part of.
+- **Eotaxins.** Higher baseline eotaxin (CCL11) was linked to irAEs in mesothelioma (Farooqi et
+  al., *Front Immunol* 2024). Pre-treatment eosinophilia is associated with irAEs in non-small
+  cell lung cancer (meta-analysis, Ganatra et al., *Semin Oncol* 2025). Here it is Eotaxin-2
+  (CCL24), not CCL11, so the eotaxin family looks worth testing in other cohorts. We had no
+  eosinophil counts to check whether that is the mechanism.
+- **The source study.** Khan et al. (2025) built their predictive models on single-cell and
+  mass-cytometry data (in-sample AUC 0.78-0.79), not on baseline cytokines. A plasma panel is far
+  cheaper and simpler to run.
+
 ## Limitations
 
 - **Small cohort:** 146 patients, so every estimate is wide. Fold-to-fold AUC standard
@@ -145,6 +203,10 @@ summary:
   the estimates above are likely somewhat optimistic.
 - **No external validation:** all results are internal cross-validation on a single public
   dataset; cohort quirks (site, assay batch, case mix) can't be separated from real signal.
+- **Excluded patients:** 16 patients without a baseline cytokine panel were dropped, and 13 of
+  them had a Grade 2+ irAE, so the analysed cohort is not a random subset.
+- **ANA testing differs by outcome:** ANA titer was measured in 44% of the irAE group but only
+  30% of the others, so the missingness flag may partly reflect how patients were followed.
 - **Retrospective and observational:** associations are not causal, and baseline cytokines
   are one snapshot.
 - **Missing data:** ANA titer is missing for 91 of 146 patients (62%; median-imputed, with a
@@ -192,3 +254,13 @@ Code: [MIT](LICENSE). Data: the Khan et al. cohort is CC BY 4.0 (see below); oth
 
 Khan et al. *J Immunother Cancer* 2025. doi:10.1136/jitc-2025-012414. Data:
 doi:10.5281/zenodo.17943391 (CC BY 4.0).
+
+## References
+
+- Lim SY et al. Circulating cytokines predict immune-related toxicity in melanoma patients receiving anti-PD-1-based immunotherapy. *Clin Cancer Res* 2019;25:1557-1563. [doi:10.1158/1078-0432.CCR-18-2795](https://doi.org/10.1158/1078-0432.CCR-18-2795)
+- Kao CJ et al. Immune-related events in individuals with solid tumors on immunotherapy associate with Th17 and Th2 signatures. *J Clin Invest* 2024;134:e176567. [doi:10.1172/JCI176567](https://doi.org/10.1172/JCI176567)
+- Valpione S et al. Sex and interleukin-6 are prognostic factors for autoimmune toxicity following treatment with anti-CTLA4 blockade. *J Transl Med* 2018;16:94. [doi:10.1186/s12967-018-1467-x](https://doi.org/10.1186/s12967-018-1467-x)
+- Les I et al. Low rather than high interleukin-6 levels are associated with immune-related adverse events in cancer patients treated with immune checkpoint inhibitors. *Front Immunol* 2025;16:1677778. [doi:10.3389/fimmu.2025.1677778](https://doi.org/10.3389/fimmu.2025.1677778)
+- Farooqi SJ et al. Serum cytokines as a biomarker for immune checkpoint inhibitor toxicity in patients with pleural mesothelioma. *Front Immunol* 2024;15:1480183. [doi:10.3389/fimmu.2024.1480183](https://doi.org/10.3389/fimmu.2024.1480183)
+- Ganatra N et al. Pretreatment eosinophilia as a biomarker for adverse outcomes in non-small cell lung cancer patients receiving immune checkpoint inhibitors: a systematic review and meta-analysis. *Semin Oncol* 2025;52:152431. [doi:10.1016/j.seminoncol.2025.152431](https://doi.org/10.1016/j.seminoncol.2025.152431)
+- Khan S et al. Innate and adaptive immune features associated with immune-related adverse events. *J Immunother Cancer* 2025;13:e012414. [doi:10.1136/jitc-2025-012414](https://doi.org/10.1136/jitc-2025-012414)
