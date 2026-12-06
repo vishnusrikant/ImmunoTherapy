@@ -335,8 +335,8 @@ Code: [MIT](LICENSE). Data: the Khan et al. cohort is CC BY 4.0 (see below); oth
 
 ## Data citation
 
-Khan et al. *J Immunother Cancer* 2025. doi:10.1136/jitc-2025-012414. Data:
-doi:10.5281/zenodo.17943391 (CC BY 4.0).
+- Paper: Khan S, Malladi VS, von Itzstein MS, et al. Innate and adaptive immune features associated with immune-related adverse events. *J Immunother Cancer* 2025;13(9):e012414. [doi:10.1136/jitc-2025-012414](https://doi.org/10.1136/jitc-2025-012414)
+- Dataset: Khan S, Gerber D, Liu Y. *Innate and adaptive immune features associated with immune-related adverse events* [dataset]. Zenodo, 15 December 2025. [doi:10.5281/zenodo.17943391](https://doi.org/10.5281/zenodo.17943391). CC BY 4.0.
 
 ## References
 
