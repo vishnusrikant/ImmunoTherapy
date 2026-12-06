@@ -11,8 +11,8 @@ before treatment starts?
 **Short answer.** Partly. A PLS + regularized logistic regression model reaches an out-of-fold
 ROC AUC of about **0.72 (bootstrap 95% CI 0.63-0.80)** on 146 patients; its nested
 cross-validation mean is 0.730 ± 0.113 across five outer folds that ranged from 0.63 to 0.93.
-The interval excludes 0.5, so the signal is above chance, but it is modest and needs external
-validation.
+The interval excludes 0.5, and a label-permutation test agrees (p = 0.005, 199 shuffles), so
+the signal is above chance. But it is modest and needs external validation.
 
 **What the model picks up.** Two largely independent baseline signals:
 1. **Lower neutrophil-recruiting chemokines, led by IL-8/CXCL8.** Patients who went on to have an
@@ -170,8 +170,21 @@ so that higher means higher expected risk:
   (r = 0.62), and so does IL-1β (r = 0.56).
 - Dropping CXCL5, which sits at the assay floor for 33.6% of patients, leaves the result
   essentially unchanged (neutrophil score β = 0.489, p = 0.022; Eotaxin-2 β = 0.630, p = 0.002).
+- Using all five ELR⁺ chemokines (adding CXCL1, whose weight was near zero) weakens the
+  neutrophil score (β = 0.395, p = 0.053). Eotaxin-2 is unchanged.
 - Each signal alone gives an AUC of about 0.65, and the full model about 0.72. No single
   cytokine is enough.
+
+**Eotaxin-2 in more detail** (notebook 04, section 7f; also exploratory):
+- **On its own:** AUC 0.647 (bootstrap 95% CI 0.555-0.730).
+- **Not explained by case mix:** the odds ratio per SD is 1.85 unadjusted and 1.81 (95% CI
+  1.22-2.69) after adjusting for cancer group, regimen group and sex. Eotaxin-2 levels don't
+  differ by cancer group (Kruskal-Wallis p = 0.53).
+- **Specific to Eotaxin-2:** the other two eotaxins on the panel show nothing (CCL11 p = 0.79,
+  CCL26 p = 0.68).
+- **Only in one regimen group:** the difference is present in the 122 patients on PD-1/PD-L1
+  monotherapy (median 138.3 vs 103.0 pg/mL, p = 0.001), but not in the 24 on ipilimumab-containing
+  or combination regimens (p = 0.93). That subgroup is small.
 
 ## How this fits with published work
 
