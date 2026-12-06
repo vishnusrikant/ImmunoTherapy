@@ -25,7 +25,7 @@ Before writing code, confirm with the user:
 
 ## Step 2 — Feature Engineering from FAERS
 
-**Preferred training source: `datasets/faers_quarterly/`** (2024-2025 quarterly dumps, 288K rows, 93K reports, 15 drugs, pre-computed `severity` column). The older openFDA-API pull at `datasets/faers/` (125K rows, 11 drugs) is available for cross-validation or merge-and-dedupe on `primaryid`.
+**Preferred training source: `research/datasets/faers_quarterly/`** (2024-2025 quarterly dumps, 288K rows, 93K reports, 15 drugs, pre-computed `severity` column). The older openFDA-API pull at `research/datasets/faers/` (125K rows, 11 drugs) is available for cross-validation or merge-and-dedupe on `primaryid`.
 
 The severity label is not directly in FAERS — derive it (quarterly data has this pre-computed in the `severity` column):
 
@@ -110,14 +110,14 @@ Compare against prior art:
 ## Step 6 — ImmPort Enrichment (Optional)
 
 If user wants to use ImmPort SDY1733:
-- Load `datasets/immport/SDY1733/SDY1733_patients_consolidated.csv`
+- Load `research/datasets/immport/SDY1733/SDY1733_patients_consolidated.csv`
 - New features available: `bclc_stage`, `cirrhosis`, `hbv_hcv_status`, `afp_ng_ml`, `on_immunotherapy`
 - **Note**: Only 10 patients actually received anti-PD-1 — too small for training, but useful as a case-study validation
 - Use for **qualitative sanity check**, not quantitative benchmarking
 
 ## Step 6b — Chowell 2021 Cross-Validation (Optional, Recommended)
 
-`datasets/chowell_2021/chowell_all.csv` — 1,479 ICI patients with **NLR + Albumin + Platelets + HGB + BMI + TMB** at 100% coverage.
+`research/datasets/chowell_2021/chowell_all.csv` — 1,479 ICI patients with **NLR + Albumin + Platelets + HGB + BMI + TMB** at 100% coverage.
 
 **This cohort has response/survival outcomes, NOT irAE labels** — so do NOT train the severity classifier on it. Use it to:
 
@@ -142,7 +142,7 @@ The model will NOT have access to three clinically validated irAE predictors fro
 ## Step 7 — Deliverable
 
 For InspiritAI presentation, produce:
-1. **Colab notebook** (`notebooks/model_training.ipynb`) with narrative markdown cells
+1. **Colab notebook** (`research/notebooks/model_training.ipynb`) with narrative markdown cells
 2. **Model card** summarizing dataset, features, metrics, limitations
 3. **Feature importance plot** (top 15 features)
 4. **Confusion matrix** plot

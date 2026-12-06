@@ -1,6 +1,6 @@
 > **Status (Nov 2026):** this folder and README describe the project's original two-dataset plan
 > (a FAERS severity model plus the Khan cytokine cohort). The analysis that was carried through
-> uses only `Khan_workable.csv`; see the top-level [README](../README.md) for the current
+> uses only `Khan_workable.csv`; see the top-level [README](../../README.md) for the current
 > pipeline and results.
 
 # ActionableData

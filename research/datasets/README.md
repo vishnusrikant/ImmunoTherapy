@@ -1,6 +1,6 @@
 > **Status (Nov 2026):** these are public datasets assembled early in the project. The current
 > analysis uses only the Khan JITC 2025 cohort (`ActionableData/Khan_workable.csv`); see the
-> top-level [README](../README.md). The FAERS, cBioPortal, ImmPort, Chowell and UK Biobank
+> top-level [README](../../README.md). The FAERS, cBioPortal, ImmPort, Chowell and UK Biobank
 > material is kept for future work.
 
 # Datasets
@@ -263,7 +263,7 @@ Sources we evaluated beyond FAERS / ImmPort / cBioPortal / Chowell. Some are dow
 | **Valero 2021 (Nat Comm)** | [doi.org/10.1038/s41467-021-20935-9](https://www.nature.com/articles/s41467-021-20935-9) | 1,714 MSK ICI patients with NLR + TMB + ECOG PS | **Candidate for next pull** — overlaps with Chowell MSK test set; dedup on SAMPLE_ID required if merging |
 | **SCORPIO / LORIS raw / UK Biobank** | institutional | CRP + IL-6 + autoimmune ICD codes (the exact features FAERS lacks) | **Not accessible** — SCORPIO is institutional-only; LORIS MSK raw is institutional; UK Biobank requires formal application + affiliation. Documented as limitation; out of scope for a student project |
 
-See [`.claude/skills/expand-data/SKILL.md`](../.claude/skills/expand-data/SKILL.md) for exploration notes, decision rationale, and candidate studies for each source.
+See [`.claude/skills/expand-data/SKILL.md`](../../.claude/skills/expand-data/SKILL.md) for exploration notes, decision rationale, and candidate studies for each source.
 
 ## How to Expand the FAERS Data Further
 

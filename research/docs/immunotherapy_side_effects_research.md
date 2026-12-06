@@ -1,5 +1,5 @@
 > **Status (Nov 2026):** background literature notes written while planning the project. They are
-> not part of the current analysis; see the top-level [README](../README.md).
+> not part of the current analysis; see the top-level [README](../../README.md).
 > Citations were checked against PubMed and the original sources in Nov 2026 and corrected;
 > the line-by-line check is in [citation_check.md](citation_check.md). Some headline figures
 > (e.g. the 70-90% and 50-93% incidence ranges and the organ-incidence table) are not yet sourced.

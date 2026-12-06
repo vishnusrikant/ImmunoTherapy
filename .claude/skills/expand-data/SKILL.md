@@ -17,18 +17,18 @@ Guide for safely adding more data to the ImmunoTherapy project.
 ## FAERS — Expand Further
 
 Current state:
-- openFDA API: 124,982 rows / 42,469 reports / 11 drugs (`datasets/faers/`)
-- Quarterly dumps 2024-2025: 288,179 rows / 93,617 reports / 15 drugs (`datasets/faers_quarterly/`)
+- openFDA API: 124,982 rows / 42,469 reports / 11 drugs (`research/datasets/faers/`)
+- Quarterly dumps 2024-2025: 288,179 rows / 93,617 reports / 15 drugs (`research/datasets/faers_quarterly/`)
 
 ### To pull older quarterly data (2004-2023):
 
 Infrastructure already exists — just edit + re-run:
 
-1. Open `scripts/faers_quarterly_pull.py`
+1. Open `research/scripts/faers_quarterly_pull.py`
 2. Extend the `QUARTERS` list (e.g., add `('2023', '1') ... ('2023', '4')`)
-3. Run `python3 scripts/faers_quarterly_pull.py`
+3. Run `python3 research/scripts/faers_quarterly_pull.py`
 4. The script skips already-downloaded zips in `/tmp/faers_quarterly/`
-5. Output goes to `datasets/faers_quarterly/` — may want to rename outputs per time range
+5. Output goes to `research/datasets/faers_quarterly/` — may want to rename outputs per time range
 
 URL pattern: `https://fis.fda.gov/content/Exports/faers_ascii_{yyyy}q{n}.zip` — ~65 MB per quarter.
 Available from 2004 Q1 at [fis.fda.gov/extensions/FPD-QDE-FAERS](https://fis.fda.gov/extensions/FPD-QDE-FAERS/FPD-QDE-FAERS.html).
@@ -54,7 +54,7 @@ Each quarterly zip contains 7 pipe-delimited ASCII tables, joined on `primaryid`
 
 ### To add new immunotherapy drugs:
 
-Edit `datasets/reference/immunotherapy_drugs.csv` and re-run the openFDA pull script. Candidates:
+Edit `research/datasets/reference/immunotherapy_drugs.csv` and re-run the openFDA pull script. Candidates:
 - **Cemiplimab** (Libtayo) — PD-1, approved 2018
 - **Dostarlimab** (Jemperli) — PD-1, approved 2021
 - **Relatlimab** (Opdualag, combo with nivolumab) — LAG-3, approved 2022
@@ -76,7 +76,7 @@ Edit `datasets/reference/immunotherapy_drugs.csv` and re-run the openFDA pull sc
    ```python
    url = f'https://www.immport.org/data/query/api/study/{ep}/{SDY}'
    ```
-4. Save to `datasets/immport/{SDY}/{SDY}_{endpoint}.csv`
+4. Save to `research/datasets/immport/{SDY}/{SDY}_{endpoint}.csv`
 
 ### Candidate studies to add (discovered via API search):
 
@@ -92,9 +92,9 @@ Edit `datasets/reference/immunotherapy_drugs.csv` and re-run the openFDA pull sc
 
 ## Chowell 2021 Pan-Cancer ICI Cohort (downloaded 2026-04-16) — useful
 
-**Already downloaded.** Pulled from Supplementary Data 1 of Chowell et al. *Nat Biotech* 2021 (DOI 10.1038/s41587-021-01070-8) via `scripts/chowell_download.py`.
+**Already downloaded.** Pulled from Supplementary Data 1 of Chowell et al. *Nat Biotech* 2021 (DOI 10.1038/s41587-021-01070-8) via `research/scripts/chowell_download.py`.
 
-- `datasets/chowell_2021/chowell_all.csv` — 1,479 patients × 29 cols, **100% feature coverage**
+- `research/datasets/chowell_2021/chowell_all.csv` — 1,479 patients × 29 cols, **100% feature coverage**
 - Fields: NLR, Albumin, Platelets, HGB, BMI, exact Age, Sex, TMB, MSI, Drug_class, Cancer_Type, Response, OS/PFS
 - Split: 1,184 training (multi-institution) + 295 MSK test
 
@@ -114,9 +114,9 @@ Edit `datasets/reference/immunotherapy_drugs.csv` and re-run the openFDA pull sc
 
 ## Khan et al. JITC 2025 (downloaded 2026-04-17) — closes the IL-6 + irAE-label gap
 
-**Already downloaded.** Pulled from Zenodo deposit 17943391 (CC BY 4.0) via `scripts/khan_jitc_2025_download.py`.
+**Already downloaded.** Pulled from Zenodo deposit 17943391 (CC BY 4.0) via `research/scripts/khan_jitc_2025_download.py`.
 
-- `datasets/khan_jitc_2025/khan_patients_consolidated.csv` — 162 patients × 54 cols (primary modeling file)
+- `research/datasets/khan_jitc_2025/khan_patients_consolidated.csv` — 162 patients × 54 cols (primary modeling file)
 - 146/162 with baseline 40-cytokine panel: IL-6, IFN-γ, TNF-α, IL-1β, IL-2, IL-4, IL-8, IL-10, IL-16 + 32 chemokines
 - 162/162 with **irAE binary (Grade 0-1 vs 2+) + CTCAE grade (0-3) + organ system** — paired with the cytokines in the same patient rows
 - Drug class: PD-1 (108), PD-L1 (26), combo (24), CTLA-4 mono (1). No CAR-T.
@@ -144,11 +144,11 @@ After Khan JITC 2025, two of the three originally-flagged predictors are still n
 
 ## TCGA / cBioPortal — Cancer Genomics
 
-**Already downloaded** (2026-04-15): 7 immunotherapy studies, 1,218 patients — see `datasets/cbioportal/` and `scripts/cbio_download.py`.
+**Already downloaded** (2026-04-15): 7 immunotherapy studies, 1,218 patients — see `research/datasets/cbioportal/` and `research/scripts/cbio_download.py`.
 
 10,000+ patients across 33 cancer types. Accessible without registration:
 - Web: https://www.cbioportal.org/
-- REST API: https://www.cbioportal.org/api (we use this — see `scripts/cbio_download.py` for the pattern)
+- REST API: https://www.cbioportal.org/api (we use this — see `research/scripts/cbio_download.py` for the pattern)
 - R package: `cBioPortalData`
 - Python: `bravado` + cBioPortal Swagger API
 
@@ -161,9 +161,9 @@ After Khan JITC 2025, two of the three originally-flagged predictors are still n
 ### To add more cBioPortal studies:
 
 1. Find candidate studies at https://www.cbioportal.org/datasets (filter for immunotherapy cohorts)
-2. Add the study ID to the `STUDIES` list in `scripts/cbio_download.py`
-3. Re-run `python3 scripts/cbio_download.py`
-4. Re-run `python3 scripts/cbio_consolidate.py` to rebuild `all_patients_consolidated.csv`
+2. Add the study ID to the `STUDIES` list in `research/scripts/cbio_download.py`
+3. Re-run `python3 research/scripts/cbio_download.py`
+4. Re-run `python3 research/scripts/cbio_consolidate.py` to rebuild `all_patients_consolidated.csv`
 5. If the new study uses drug names not in `DRUG_MAP` in `cbio_consolidate.py`, extend the map
 
 Candidate studies not yet pulled (discovered during exploration):

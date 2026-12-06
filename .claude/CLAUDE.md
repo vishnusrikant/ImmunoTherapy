@@ -51,68 +51,68 @@ Immunotherapy side effects (irAEs) affect 70-90% of checkpoint-inhibitor patient
 | Tumor Mutation Burden (TMB) | cBioPortal (81%), Chowell (100%) |
 | Microsatellite Instability (MSI) | Chowell (100%) |
 
-## Datasets (in `datasets/`)
+## Datasets (in `research/datasets/`)
 
 ### Primary: FDA FAERS (413,161 rows total)
 
 **Via openFDA API (initial pull, 2026-04-15):**
-- `datasets/faers/checkpoint_inhibitor_adverse_events.csv` — 62,106 rows, 25,000 reports, 5 drugs
-- `datasets/faers/cart_therapy_adverse_events.csv` — 62,876 rows, 17,469 reports, 6 products
+- `research/datasets/faers/checkpoint_inhibitor_adverse_events.csv` — 62,106 rows, 25,000 reports, 5 drugs
+- `research/datasets/faers/cart_therapy_adverse_events.csv` — 62,876 rows, 17,469 reports, 6 products
 - Capped at `skip=25000` (~5,000 reports per drug) by the API
 
 **Via FDA Quarterly Data Extract dumps (2026-04-15, covers 2024 Q1 - 2025 Q4):**
-- `datasets/faers_quarterly/checkpoint_inhibitor_adverse_events_2024_2025.csv` — 253,366 rows, 82,507 reports, 9 drugs (adds Cemiplimab, Dostarlimab, Tremelimumab, Relatlimab)
-- `datasets/faers_quarterly/cart_therapy_adverse_events_2024_2025.csv` — 34,813 rows, 11,110 reports, 6 products
+- `research/datasets/faers_quarterly/checkpoint_inhibitor_adverse_events_2024_2025.csv` — 253,366 rows, 82,507 reports, 9 drugs (adds Cemiplimab, Dostarlimab, Tremelimumab, Relatlimab)
+- `research/datasets/faers_quarterly/cart_therapy_adverse_events_2024_2025.csv` — 34,813 rows, 11,110 reports, 6 products
 - No API cap; pulled + joined directly from pipe-delimited DEMO / DRUG / REAC / OUTC / INDI tables
 - Schema superset of openFDA version: adds `primaryid`, `caseid`, `source_year_quarter`, pre-computed `severity` label
-- Pull script: `scripts/faers_quarterly_pull.py`
+- Pull script: `research/scripts/faers_quarterly_pull.py`
 
 Severity label derived from `seriousness_death` / `seriousness_life_threatening` / `seriousness_disabling` / `seriousness_hospitalization` flags. Combined split (both sources): 40% Mild / 30% Medium / 30% Severe.
 
 ### Supplementary: NIH ImmPort (86 patients)
-- `datasets/immport/SDY1733/` — **56 HCC patients, 10 on anti-PD-1** (Nivolumab, Camrelizumab). Has BCLC stage, cirrhosis, HBV/HCV, AFP. **Consolidated file**: `SDY1733_patients_consolidated.csv`
-- `datasets/immport/SDY1597/` — 30 breast cancer + controls, post-chemo. TNM stages recorded
-- `datasets/immport/SDY1658/` — 16 GBM tumor samples (no clinical assessments)
+- `research/datasets/immport/SDY1733/` — **56 HCC patients, 10 on anti-PD-1** (Nivolumab, Camrelizumab). Has BCLC stage, cirrhosis, HBV/HCV, AFP. **Consolidated file**: `SDY1733_patients_consolidated.csv`
+- `research/datasets/immport/SDY1597/` — 30 breast cancer + controls, post-chemo. TNM stages recorded
+- `research/datasets/immport/SDY1658/` — 16 GBM tumor samples (no clinical assessments)
 - Downloaded via authenticated ImmPort API (requires registered account)
 
 ### Supplementary: cBioPortal (1,218 patients across 7 immunotherapy studies)
-- `datasets/cbioportal/all_patients_consolidated.csv` — cross-study harmonized table, 29 columns
+- `research/datasets/cbioportal/all_patients_consolidated.csv` — cross-study harmonized table, 29 columns
 - Studies: `mel_dfci_2019` (144), `blca_iatlas_imvigor210_2017` (347), `rcc_iatlas_immotion150_2018` (263), `nsclc_pd1_msk_2018` (240), `mel_iatlas_liu_2019` (122), `mel_iatlas_riaz_nivolumab_2017` (64), `mel_ucla_2016` (38)
 - Pre-treatment features: LDH (melanoma DFCI only), ECOG, TMB (81% coverage), metastasis sites, steroid use, prior therapy lines
 - Outcomes: OS / PFS months, response labels (mix of binary TRUE/FALSE and RECIST categories — normalize before modeling)
 - **No adverse-event columns** — use for pre-treatment feature enrichment, keep FAERS for severity labels
-- Downloaded via public cBioPortal REST API (no auth). Scripts in `scripts/cbio_download.py` + `scripts/cbio_consolidate.py`
+- Downloaded via public cBioPortal REST API (no auth). Scripts in `research/scripts/cbio_download.py` + `research/scripts/cbio_consolidate.py`
 
 ### Supplementary: Chowell 2021 pan-cancer ICI cohort (1,479 patients with NLR + albumin + CBC)
-- `datasets/chowell_2021/chowell_all.csv` — 1,479 rows × 29 cols, **100% coverage** on NLR, Albumin, Platelets, HGB, BMI, Age, Sex, TMB, MSI, Drug_class, Cancer_Type, Response, OS/PFS
+- `research/datasets/chowell_2021/chowell_all.csv` — 1,479 rows × 29 cols, **100% coverage** on NLR, Albumin, Platelets, HGB, BMI, Age, Sex, TMB, MSI, Drug_class, Cancer_Type, Response, OS/PFS
 - Cohorts: 1,184 multi-institution training + 295 MSK held-out test
 - Source: Supplementary Data 1 of Chowell et al. *Nature Biotechnology* 2021 (DOI 10.1038/s41587-021-01070-8)
 - **No irAE labels** — outcomes are tumor response and survival, NOT side-effect severity
 - **No direct join to cBioPortal** — MSK uses different de-identification (integer SAMPLE_ID vs `P-0000###`)
 - Use for (1) pre-treatment feature enrichment, (2) feature-effect validation against published biomarkers, (3) optional sidecar response model. **Do not train the severity classifier on this.**
-- Downloaded via `scripts/chowell_download.py` (public Nature supplementary, no auth)
+- Downloaded via `research/scripts/chowell_download.py` (public Nature supplementary, no auth)
 
 ### Supplementary: Khan et al. JITC 2025 (162 ICI patients with cytokines AND irAE labels — added 2026-04-17)
 
-- `datasets/khan_jitc_2025/khan_patients_consolidated.csv` — 162 patients × 54 columns (primary modeling file)
+- `research/datasets/khan_jitc_2025/khan_patients_consolidated.csv` — 162 patients × 54 columns (primary modeling file)
 - 40-marker baseline cytokine panel (146/162 patients with BL data): IL-6, IFN-γ, TNF-α, IL-1β, IL-2, IL-4, IL-8, IL-10, IL-16, plus 32 chemokines (CCL/CXCL families, fractalkine, MIF, GM-CSF)
 - **irAE labels: binary (Grade 0-1 vs Grade 2+), CTCAE grade 0/1/2/3, organ system (free text)** — paired with the same patient IDs as the cytokines
 - ICI drug class covers all four: PD-1 (108), PD-L1 (26), CTLA-4 mono (1), combo (24)
 - No CAR-T, no CRP, no CBC/CMP, no albumin
 - Source: Khan et al. *J Immunother Cancer* 2025 [DOI 10.1136/jitc-2025-012414](https://doi.org/10.1136/jitc-2025-012414); data on Zenodo [10.5281/zenodo.17943391](https://zenodo.org/records/17943391); CC BY 4.0
-- Pull script: `scripts/khan_jitc_2025_download.py` (uses curl — Zenodo blocks urllib's default UA)
+- Pull script: `research/scripts/khan_jitc_2025_download.py` (uses curl — Zenodo blocks urllib's default UA)
 - **Why it matters:** This is the only public dataset with patient-level cytokines paired with irAE outcomes. Closes the IL-6 + irAE-label half of the documented public-data gap. Use for: (1) baseline cytokine → irAE classifier (n=146), (2) cross-validation of FAERS-derived demographic feature effects, (3) limitations-section grounding showing exactly which gap features ARE accessible.
 
 ### Supplementary: UK Biobank Showcase catalog *(metadata only, added 2026-04-16)*
-- `datasets/ukbiobank_catalog/` — **metadata only, no patient data** — publicly-downloadable UKB Showcase schemas
+- `research/datasets/ukbiobank_catalog/` — **metadata only, no patient data** — publicly-downloadable UKB Showcase schemas
 - `fields.tsv` (11,822 fields), `encodings.tsv` (859), `categories.tsv` (411), `encoding_values_hierstr.tsv` (46,928 incl. ICD-10), `encoding_values_hierint.tsv` (28,901)
 - Derived: `gap_features_summary.csv` — CRP (Field 30710, 469K participants), IL-6 (Field 30900 Olink, 53K), Autoimmune ICD-10 (Field 41270, 448K)
 - Derived: `autoimmune_icd10_codes.csv` — 304 codes across 24 irAE-relevant autoimmune blocks (M05/M06 RA, M32 SLE, E10 T1D, K50/K51 IBD, L40 psoriasis, G35 MS, etc.)
 - Purpose: cite exact field IDs + coverage in the project's limitations section; NOT used as training data
 - Access: patient-level UK Biobank data still requires institutional application + £500 student fee; catalog pull requires neither
-- Script: `scripts/ukbiobank_catalog_download.py` (public, no auth)
+- Script: `research/scripts/ukbiobank_catalog_download.py` (public, no auth)
 
-### Reference Tables (in `datasets/reference/`)
+### Reference Tables (in `research/datasets/reference/`)
 - `ctcae_severity_grades.csv` — CTCAE 1-5 → Mild/Medium/Severe mapping
 - `immunotherapy_drugs.csv` — 11 drugs (generic, brand, target, approval year)
 - `common_iraes_by_therapy.csv` — 21 adverse events with incidence rates by therapy type
@@ -129,7 +129,7 @@ ImmunoTherapy/
 │       ├── resume-research/SKILL.md             <- Load context when resuming the project
 │       ├── build-model/SKILL.md                 <- Build the classification model (next phase)
 │       └── expand-data/SKILL.md                 <- Add more data (FAERS quarters, new sources)
-├── datasets/
+├── research/datasets/
 │   ├── README.md
 │   ├── faers/                                   <- FDA adverse event reports via openFDA API
 │   ├── faers_quarterly/                         <- FDA Quarterly Data Extract dumps (2024-2025)
@@ -139,18 +139,18 @@ ImmunoTherapy/
 │   ├── khan_jitc_2025/                          <- Khan JITC 2025 (162 patients with cytokines + irAE labels)
 │   ├── ukbiobank_catalog/                       <- UKB Showcase metadata (no patient data) — gap-feature field refs
 │   └── reference/                               <- CTCAE mapping, drug table, predictive features
-├── scripts/
+├── research/scripts/
 │   ├── faers_quarterly_pull.py                  <- Pull + parse FAERS quarterly dumps
 │   ├── cbio_download.py                         <- cBioPortal REST API puller
 │   ├── cbio_consolidate.py                      <- Build all_patients_consolidated.csv
 │   ├── chowell_download.py                      <- Fetch + parse Chowell 2021 Supplementary Data 1
 │   ├── khan_jitc_2025_download.py               <- Fetch + parse Khan JITC 2025 Zenodo deposit
 │   └── ukbiobank_catalog_download.py            <- Pull UKB Showcase schemas + derive gap-feature + autoimmune CSVs
-└── docs/
+└── research/docs/
     └── immunotherapy_side_effects_research.md   <- 8-section research document
 ```
 
-## Key Research Findings (see `docs/immunotherapy_side_effects_research.md`)
+## Key Research Findings (see `research/docs/immunotherapy_side_effects_research.md`)
 
 | Feature | Effect on Severity | Evidence |
 |---------|-------------------|----------|

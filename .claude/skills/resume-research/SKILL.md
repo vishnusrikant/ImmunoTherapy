@@ -21,14 +21,14 @@ Re-establishes full context for the InspiritAI ImmunoTherapy project after a bre
 Read these files, in this order:
 1. `CLAUDE.md` — project overview, scope, standards, conventions
 2. `README.md` — TLDR and dataset summary
-3. `docs/immunotherapy_side_effects_research.md` — 8-section research doc
-4. `datasets/README.md` — dataset index and field descriptions
-5. `datasets/immport/README.md` — ImmPort download details
-6. `datasets/cbioportal/README.md` — cBioPortal consolidated patient table
-7. `datasets/chowell_2021/README.md` — Chowell 2021 pan-cancer ICI cohort (NLR + albumin, 1,479 patients)
-8. `datasets/khan_jitc_2025/README.md` — Khan JITC 2025 ICI cohort (40-cytokine panel + irAE labels, 162 patients)
-9. `datasets/reference/predictive_features.csv` — 19 validated features
-10. `datasets/reference/ctcae_severity_grades.csv` — severity mapping
+3. `research/docs/immunotherapy_side_effects_research.md` — 8-section research doc
+4. `research/datasets/README.md` — dataset index and field descriptions
+5. `research/datasets/immport/README.md` — ImmPort download details
+6. `research/datasets/cbioportal/README.md` — cBioPortal consolidated patient table
+7. `research/datasets/chowell_2021/README.md` — Chowell 2021 pan-cancer ICI cohort (NLR + albumin, 1,479 patients)
+8. `research/datasets/khan_jitc_2025/README.md` — Khan JITC 2025 ICI cohort (40-cytokine panel + irAE labels, 162 patients)
+9. `research/datasets/reference/predictive_features.csv` — 19 validated features
+10. `research/datasets/reference/ctcae_severity_grades.csv` — severity mapping
 
 ### Step 2: Check current state
 
@@ -41,7 +41,7 @@ git log --oneline -10
 git status
 
 # Dataset row counts
-wc -l datasets/faers/*.csv datasets/faers_quarterly/*.csv datasets/immport/SDY*/SDY*_patients_consolidated.csv datasets/cbioportal/all_patients_consolidated.csv datasets/chowell_2021/chowell_all.csv datasets/khan_jitc_2025/khan_patients_consolidated.csv
+wc -l research/datasets/faers/*.csv research/datasets/faers_quarterly/*.csv research/datasets/immport/SDY*/SDY*_patients_consolidated.csv research/datasets/cbioportal/all_patients_consolidated.csv research/datasets/chowell_2021/chowell_all.csv research/datasets/khan_jitc_2025/khan_patients_consolidated.csv
 ```
 
 ### Step 3: Confirm with the user

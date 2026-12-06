@@ -1,6 +1,6 @@
 > **Status (Nov 2026):** this is the project's original plan (a Mild/Medium/Severe severity model
 > on FAERS reports). The project later focused on predicting Grade 2+ irAE occurrence from
-> baseline cytokines; see the top-level [README](../README.md) for the current work.
+> baseline cytokines; see the top-level [README](../../README.md) for the current work.
 > Figures quoted here were corrected after a Nov 2026 citation check ([citation_check.md](citation_check.md));
 > the 70-90% and 50-93% incidence ranges are not yet sourced.
 
@@ -95,7 +95,7 @@ Combined across both FAERS sources (openFDA API + 2024-2025 quarterly dumps):
 | **Medium** | 100,981 (32%) | 23,854 (24%) | 124,835 (30%) |
 | **Severe** | 89,166 (28%) | 35,462 (36%) | 124,628 (30%) |
 
-See [`datasets/README.md`](datasets/README.md) for field descriptions, data quality stats, and how to expand the dataset.
+See [`datasets/README.md`](../datasets/README.md) for field descriptions, data quality stats, and how to expand the dataset.
 
 ### Additional Datasets
 
@@ -111,13 +111,13 @@ See [`datasets/README.md`](datasets/README.md) for field descriptions, data qual
 | **FDA FAERS Quarterly Dumps** | Millions of adverse event reports without API cap | **Downloaded** — 2024 Q1 through 2025 Q4 (8 quarters) in `datasets/faers_quarterly/` |
 | **UK Biobank / SCORPIO / LORIS raw** | CRP, IL-6, autoimmune ICD codes | **Not accessible** — institutional DUA / formal application required |
 
-See [`.claude/skills/expand-data/SKILL.md`](.claude/skills/expand-data/SKILL.md) for full source-by-source notes including what was evaluated and why.
+See [`.claude/skills/expand-data/SKILL.md`](../../.claude/skills/expand-data/SKILL.md) for full source-by-source notes including what was evaluated and why.
 
 ---
 
 ## Research
 
-Full analysis in [`docs/immunotherapy_side_effects_research.md`](docs/immunotherapy_side_effects_research.md) covering:
+Full analysis in [`docs/immunotherapy_side_effects_research.md`](immunotherapy_side_effects_research.md) covering:
 
 1. What is cancer immunotherapy (checkpoint inhibitors vs CAR-T)
 2. Side effects — what happens and why (irAEs, CRS, ICANS)
