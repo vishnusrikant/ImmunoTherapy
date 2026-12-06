@@ -12,7 +12,9 @@ before treatment starts?
 ROC AUC of about **0.72 (bootstrap 95% CI 0.63-0.80)** on 146 patients; its nested
 cross-validation mean is 0.730 ± 0.113 across five outer folds that ranged from 0.63 to 0.93.
 The interval excludes 0.5, and a label-permutation test agrees (p = 0.005, 199 shuffles), so
-the signal is above chance. But it is modest and needs external validation.
+the signal is above chance. But it is modest and needs external validation. The predicted
+risks rank patients reasonably well but are somewhat too extreme (calibration slope 0.63; see
+[Calibration](#calibration)).
 
 **What the model picks up.** Two largely independent baseline signals:
 1. **Lower neutrophil-recruiting chemokines, led by IL-8/CXCL8.** Patients who went on to have an
@@ -27,6 +29,25 @@ pattern. All of this is hypothesis-generating, not a clinical test.
 
 A paper describing this work is in preparation.
 
+### Key terms
+
+- **irAE (immune-related adverse event):** a side effect of checkpoint-inhibitor immunotherapy in
+  which the immune system attacks healthy tissue (for example the colon, lungs, skin or thyroid).
+  **Grade 2+** means moderate or worse on the standard CTCAE scale, often needing treatment such
+  as steroids or a pause in immunotherapy.
+- **Cytokines and chemokines:** small signalling proteins that immune cells use to communicate.
+  Chemokines are the subgroup that directs immune cells to particular tissues.
+- **ROC AUC:** how well a model ranks patients who had an irAE above those who did not. 0.5 is
+  a coin flip and 1.0 is perfect ranking.
+- **Cross-validation:** the model is trained on part of the data and scored on patients it has
+  not seen, and this is repeated so that every patient is scored once. **Nested** cross-validation
+  also keeps the tuning step away from the patients used for scoring.
+- **PLS (partial least squares):** compresses the 40 correlated cytokines into a few components.
+  Each component is a weighted sum of all 40, with the weights chosen to track the outcome. It is
+  fitted only on the training patients in each split.
+- **Calibration:** whether a predicted risk of, say, 70% matches the share of such patients who
+  actually had an irAE.
+
 ---
 
 ## Data
@@ -38,6 +59,25 @@ A paper describing this work is in preparation.
   146 checkpoint-inhibitor patients × 40 baseline cytokines/chemokines, baseline ANA titer
   (+ missingness flag), gender, ethnicity, race, cancer type, drug.
 - **Target:** `iraE_occurrence`. Grade 2+ irAE: 79 patients; Grade 0-1: 67.
+- **Cohort:** patients treated with checkpoint inhibitors at a single institution (UT
+  Southwestern) and followed prospectively by Khan et al. Cytokines were measured in plasma with
+  a 40-plex chemokine panel. Only the pre-treatment sample is used here. 16 of the 162 patients
+  had no baseline panel and were excluded.
+- **Ethics:** this is a re-analysis of public, de-identified data released under CC BY 4.0. No
+  new patient data were collected.
+
+| Characteristic | All (n = 146) | Grade 2+ irAE (n = 79) | Grade 0-1 (n = 67) |
+|---|---|---|---|
+| Female | 52 (36%) | 27 (34%) | 25 (37%) |
+| Lung cancer | 77 (53%) | 32 (41%) | 45 (67%) |
+| Melanoma | 35 (24%) | 28 (35%) | 7 (10%) |
+| Other cancers | 34 (23%) | 19 (24%) | 15 (22%) |
+| PD-1/PD-L1 monotherapy | 122 (84%) | 63 (80%) | 59 (88%) |
+| Ipilimumab-containing | 19 (13%) | 13 (16%) | 6 (9%) |
+| PD-1/PD-L1 + other agent | 5 (3%) | 3 (4%) | 2 (3%) |
+| Baseline ANA titer measured | 55 (38%) | 35 (44%) | 20 (30%) |
+
+Counts (column %), from notebook 04, section 1b.
 
 ## Pipeline
 
@@ -152,6 +192,8 @@ regimen).
 
 ![Top 15 cytokine weights on PLS component 1](research/docs/figures/pls_component1_weights.png)
 
+![Permutation importance, top 15 inputs](research/docs/figures/permutation_importance.png)
+
 **Are the two signals independent?** This is an exploratory check on all 146 patients, without
 cross-validation. The groups were defined *after* looking at the component-1 weights, so the
 p-values are descriptive. Three scores were entered together in one unpenalized logistic
@@ -186,6 +228,19 @@ so that higher means higher expected risk:
   monotherapy (median 138.3 vs 103.0 pg/mL, p = 0.001), but not in the 24 on ipilimumab-containing
   or combination regimens (p = 0.93). That subgroup is small.
 
+### Calibration
+
+Notebook 04, section 7h: out-of-fold predicted risks from stratified 5-fold cross-validation of
+the final model.
+- **Brier score 0.220,** against 0.248 for always predicting the overall irAE rate (lower is
+  better).
+- **Calibration-in-the-large −0.02:** the average predicted risk matches the average outcome.
+- **Calibration slope 0.63 (95% CI 0.32-0.93):** the predictions are too spread out. Low
+  predicted risks are too low and high ones too high, which is typical of a small sample. Any
+  future use would need recalibration on new patients.
+
+![Calibration plot](research/docs/figures/calibration.png)
+
 ## How this fits with published work
 
 - **Cytokine panels so far have been modest.** In melanoma, the 11-cytokine CYTOX score reached a
@@ -218,14 +273,19 @@ so that higher means higher expected risk:
   dataset; cohort quirks (site, assay batch, case mix) can't be separated from real signal.
 - **Excluded patients:** 16 patients without a baseline cytokine panel were dropped, and 13 of
   them had a Grade 2+ irAE, so the analysed cohort is not a random subset.
-- **ANA testing differs by outcome:** ANA titer was measured in 44% of the irAE group but only
-  30% of the others, so the missingness flag may partly reflect how patients were followed.
-- **Retrospective and observational:** associations are not causal, and baseline cytokines
-  are one snapshot.
-- **Missing data:** ANA titer is missing for 91 of 146 patients (62%; median-imputed, with a
-  missingness flag).
-- **Detection limits:** several cytokines sit at the assay's detection floor for many patients
-  (ENA-78/CXCL5 for 33.6%), so their values partly record whether they were detectable at all.
+- **ANA titer is often missing, and not at random:** it is missing for 91 of 146 patients (62%;
+  median-imputed, with a missingness flag). It was measured in 44% of the irAE group but only 30%
+  of the others, so the flag may partly reflect how patients were followed.
+- **Observational, one time point:** the cohort was followed prospectively, but this is a
+  re-analysis. Associations are not causal, and baseline cytokines are one snapshot.
+- **Detection limits:** several cytokines sit at the assay's detection floor for many patients.
+  For ENA-78/CXCL5, 44% of values were flagged below the detection limit in the source data, and
+  33.6% of patients had no reported value and sit at the imputed floor. Their values partly record
+  whether the cytokine was detectable at all.
+- **Calibration:** predicted risks are too extreme (slope 0.63), so the raw probabilities should
+  not be read at face value.
+- **Missing predictors:** the dataset has no age, blood counts (for example neutrophil or
+  eosinophil counts) or tumour response, all of which matter in other studies.
 - **Re-analysis, not replication:** Khan et al. (2025) analysed this same dataset, so agreement
   with their conclusions is not independent confirmation.
 - **Not a clinical tool:** this is a student research prototype.
@@ -258,10 +318,20 @@ in the notebooks so each step can be checked and re-run.
 The original project plan (an irAE severity model using FDA FAERS reports) is in
 [`research/docs/project_background.md`](research/docs/project_background.md).
 
+## Acknowledgements
+
+Thanks to Vishnu's Inspirit AI research mentor for guidance, and to Khan et al. and UT
+Southwestern for making the cohort data public.
+
+## How to cite
+
+Srikant V. *Predicting immune-related adverse events from baseline cytokines* (code and analysis).
+GitHub, 2026. https://github.com/vishnusrikant/ImmunoTherapy
+
 ## License
 
 Code: [MIT](LICENSE). Data: the Khan et al. cohort is CC BY 4.0 (see below); other datasets in
-`datasets/` keep their original terms.
+`research/datasets/` keep their original terms.
 
 ## Data citation
 
